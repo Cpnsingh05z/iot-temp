@@ -5,28 +5,39 @@ const authMiddleware = require('../middleware/authMiddleware');
 const router = express.Router();
 
 const {
-  getAllHahwRecords,
-  getHahwRecordById,
-  createHahwRecord,
-  deleteHahwRecord,
-  importHahwData
+    getAllHahwRecords,
+    getHahwRecordsByDevice,
+    getHahwRecordById,
+    createHahwRecord,
+    deleteHahwRecord,
+    importHahwData
 } = require('../controllers/hahwController');
 
-// All routes below require a valid JWT token
+// Development-only authentication bypass for local API testing
+const developmentAuth = (req, res, next) => {
+    if (process.env.NODE_ENV === 'development') {
+        return next();
+    }
 
-// GET all records
-router.get('/', authMiddleware, getAllHahwRecords);
+    return authMiddleware(req, res, next);
+};
 
-// Import HAHW data
-router.post('/import', authMiddleware, importHahwData);
+// Get all HAHW records
+router.get('/', developmentAuth, getAllHahwRecords);
 
-// GET one record
-router.get('/:id', authMiddleware, getHahwRecordById);
+// Get KNT or AMRO records
+router.get('/device/:deviceCode', developmentAuth, getHahwRecordsByDevice);
 
-// POST new record
-router.post('/', authMiddleware, createHahwRecord);
+// Import temperature data
+router.post('/import', developmentAuth, importHahwData);
 
-// DELETE record
-router.delete('/:id', authMiddleware, deleteHahwRecord);
+// Get one record
+router.get('/:id', developmentAuth, getHahwRecordById);
+
+// Create record
+router.post('/', developmentAuth, createHahwRecord);
+
+// Delete record
+router.delete('/:id', developmentAuth, deleteHahwRecord);
 
 module.exports = router;

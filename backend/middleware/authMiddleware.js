@@ -1,33 +1,33 @@
-const jwt = require('jsonwebtoken');
 
-const authMiddleware = (req, res, next) => {
-  try {
-    const authHeader = req.headers.authorization;
+const express = require('express');
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        success: false,
-        message: 'Access denied. Token missing.'
-      });
-    }
+const router = express.Router();
 
-    const token = authHeader.split(' ')[1];
+const {
+    getAllHahwRecords,
+    getHahwRecordsByDevice,
+    getHahwRecordById,
+    createHahwRecord,
+    deleteHahwRecord,
+    importHahwData
+} = require('../controllers/hahwController');
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
+// Get all HAHW records
+router.get('/', getAllHahwRecords);
 
-    req.user = decoded;
+// Get KNT or AMRO records
+router.get('/device/:deviceCode', getHahwRecordsByDevice);
 
-    next();
+// Import temperature data
+router.post('/import', importHahwData);
 
-  } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: 'Invalid or expired token'
-    });
-  }
-};
+// Get one record
+router.get('/:id', getHahwRecordById);
 
-module.exports = authMiddleware;
+// Create record
+router.post('/', createHahwRecord);
+
+// Delete record
+router.delete('/:id', deleteHahwRecord);
+
+module.exports = router;
